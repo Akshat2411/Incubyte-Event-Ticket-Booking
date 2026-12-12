@@ -3,7 +3,8 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
-
+from app.models import Event
+from app.schemas import EventCreate, EventResponse
 from app.database import Base, engine, get_db
 from app.models import User
 from app.schemas import UserRegister, UserResponse
@@ -95,3 +96,32 @@ def admin_access(
     current_user: User = Depends(require_admin)
 ):
     return {"message": "Admin access granted"}
+
+@app.post(
+    "/api/events",
+    status_code=201,
+    response_model=EventResponse
+)
+def create_event(
+    event: EventCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    new_event = Event(**event.model_dump())
+
+    db.add(new_event)
+
+    try:
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Event code already exists"
+        )
+
+    db.refresh(new_event)
+
+    return new_event
