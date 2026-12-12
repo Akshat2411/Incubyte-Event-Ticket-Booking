@@ -52,3 +52,77 @@ def test_normal_user_cannot_create_event(client):
     )
 
     assert response.status_code == 403
+
+def admin_headers(client):
+    from app.database import get_db
+    from app.main import app
+    from app.models import User
+    from app.security import hash_password
+
+    session_generator = app.dependency_overrides[get_db]()
+    db = next(session_generator)
+
+    try:
+        admin = User(
+            name="Test Admin",
+            email="admin@example.com",
+            password_hash=hash_password("AdminPass123"),
+            role="admin"
+        )
+
+        db.add(admin)
+        db.commit()
+
+    finally:
+        session_generator.close()
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "admin@example.com",
+            "password": "AdminPass123"
+        }
+    )
+
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_admin_can_create_event(client):
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=admin_headers(client)
+    )
+
+    assert response.status_code == 201
+
+    data = response.json()
+
+    assert "id" in data
+    assert data["event_code"] == "EVT001"
+    assert data["name"] == "Music Concert"
+    assert data["available_seats"] == 100
+
+
+def test_duplicate_event_code_is_rejected(client):
+    headers = admin_headers(client)
+
+    first_response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert first_response.status_code == 201
+
+    second_response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert second_response.status_code == 409
