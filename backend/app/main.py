@@ -11,6 +11,7 @@ from app.security import hash_password
 from app.schemas import UserLogin, TokenResponse
 from app.security import verify_password, create_access_token
 from sqlalchemy import select
+from app.dependencies import get_current_user
 
 Base.metadata.create_all(bind=engine)
 
@@ -79,3 +80,13 @@ def login_user(
         "access_token": token,
         "token_type": "bearer"
     }
+
+
+@app.get(
+    "/api/auth/me",
+    response_model=UserResponse
+)
+def get_my_profile(
+    current_user: User = Depends(get_current_user)
+):
+    return current_user
