@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from fastapi import Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
 from datetime import datetime, timezone
@@ -289,3 +290,26 @@ def update_event(
     db.refresh(existing_event)
 
     return existing_event
+
+@app.delete(
+    "/api/events/{event_id}",
+    status_code=204
+)
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    existing_event = db.get(Event, event_id)
+
+    if existing_event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    db.delete(existing_event)
+
+    db.commit()
+
+    return Response(status_code=204)
