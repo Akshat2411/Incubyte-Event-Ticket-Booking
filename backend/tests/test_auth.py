@@ -155,3 +155,51 @@ def test_login_with_unregistered_email(client):
     )
 
     assert response.status_code == 401
+
+def test_protected_route_without_token(client):
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
+def test_protected_route_with_invalid_token(client):
+    response = client.get(
+        "/api/auth/me",
+        headers={
+            "Authorization": "Bearer invalid-token"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_protected_route_with_valid_token(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "test@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    response = client.get(
+        "/api/auth/me",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "test@example.com"
+    assert "password_hash" not in response.json()
