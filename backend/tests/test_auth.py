@@ -203,3 +203,35 @@ def test_protected_route_with_valid_token(client):
     assert response.status_code == 200
     assert response.json()["email"] == "test@example.com"
     assert "password_hash" not in response.json()
+
+def test_admin_route_without_token(client):
+    response = client.get("/api/auth/admin")
+    assert response.status_code == 401
+
+
+def test_normal_user_cannot_access_admin_route(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Normal User",
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    token = login.json()["access_token"]
+
+    response = client.get(
+        "/api/auth/admin",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
