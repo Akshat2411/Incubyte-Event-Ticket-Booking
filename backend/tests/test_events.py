@@ -468,3 +468,78 @@ def test_update_with_duplicate_event_code(client):
     )
 
     assert response.status_code == 409
+
+def test_admin_can_delete_event(client):
+    headers = admin_headers(client)
+
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    event_id = response.json()["id"]
+
+    response = client.delete(
+        f"/api/events/{event_id}",
+        headers=headers
+    )
+
+    assert response.status_code == 204
+
+    response = client.get(
+        "/api/events",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_delete_event_without_token(client):
+    response = client.delete("/api/events/1")
+
+    assert response.status_code == 401
+
+
+def test_normal_user_cannot_delete_event(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Normal User",
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.delete(
+        "/api/events/1",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_nonexistent_event(client):
+    headers = admin_headers(client)
+
+    response = client.delete(
+        "/api/events/9999",
+        headers=headers
+    )
+
+    assert response.status_code == 404
