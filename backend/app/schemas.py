@@ -79,3 +79,5 @@ class EventResponse(BaseModel):
         return value.replace(
             tzinfo=timezone.utc
         ).isoformat()
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(gt=0, strict=True)

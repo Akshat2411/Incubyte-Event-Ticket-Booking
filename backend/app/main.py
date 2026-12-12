@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from fastapi import Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
+from app.schemas import AddSeatsRequest
+from sqlalchemy import update
 from datetime import datetime, timezone
 from app.models import Event
 from app.schemas import EventCreate, EventResponse
@@ -313,3 +315,37 @@ def delete_event(
     db.commit()
 
     return Response(status_code=204)
+
+@app.post(
+    "/api/events/{event_id}/add-seats",
+    response_model=EventResponse
+)
+def add_event_seats(
+    event_id: int,
+    request: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    statement = (
+        update(Event)
+        .where(Event.id == event_id)
+        .values(
+            available_seats=(
+                Event.available_seats + request.seats
+            )
+        )
+    )
+
+    result = db.execute(statement)
+
+    if result.rowcount == 0:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    db.commit()
+
+    return db.get(Event, event_id)
