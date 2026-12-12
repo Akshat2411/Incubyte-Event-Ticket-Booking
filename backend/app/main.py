@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
+from datetime import datetime, timezone
 from app.models import Event
 from app.schemas import EventCreate, EventResponse
 from app.database import Base, engine, get_db
@@ -125,3 +126,23 @@ def create_event(
     db.refresh(new_event)
 
     return new_event
+
+@app.get(
+    "/api/events",
+    response_model=list[EventResponse]
+)
+def get_upcoming_events(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    current_time = datetime.now(
+        timezone.utc
+    ).replace(tzinfo=None)
+
+    events = db.scalars(
+        select(Event)
+        .where(Event.event_datetime > current_time)
+        .order_by(Event.event_datetime, Event.id)
+    ).all()
+
+    return events
