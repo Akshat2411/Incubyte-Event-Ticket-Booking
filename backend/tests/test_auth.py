@@ -90,3 +90,13 @@ def test_user_cannot_register_as_admin(client):
 
     assert response.status_code == 201
     assert response.json()["role"] == "user"
+
+def test_password_is_securely_hashed():
+    from app.security import hash_password, verify_password
+
+    password = "TestPass123"
+    hashed_password = hash_password(password)
+
+    assert hashed_password != password
+    assert verify_password(password, hashed_password)
+    assert not verify_password("WrongPassword", hashed_password)
