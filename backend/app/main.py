@@ -13,6 +13,8 @@ from app.schemas import UserLogin, TokenResponse
 from app.security import hash_password
 from app.security import verify_password, create_access_token
 from app.dependencies import get_current_user, require_admin
+from decimal import Decimal
+from fastapi import Query
 
 Base.metadata.create_all(bind=engine)
 
@@ -146,3 +148,104 @@ def get_upcoming_events(
     ).all()
 
     return events
+
+@app.get(
+    "/api/events/search",
+    response_model=list[EventResponse]
+)
+def search_events(
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    min_price: Decimal | None = Query(default=None, ge=0),
+    max_price: Decimal | None = Query(default=None, ge=0),
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    current_time = datetime.now(
+        timezone.utc
+    ).replace(tzinfo=None)
+
+    query = select(Event).where(
+        Event.event_datetime > current_time
+    )
+
+    if name:
+        query = query.where(
+            Event.name.icontains(name, autoescape=True)
+        )
+
+    if venue:
+        query = query.where(
+            Event.venue.icontains(venue, autoescape=True)
+        )
+
+    if category:
+        query = query.where(
+            Event.category.icontains(
+                category, autoescape=True
+            )
+        )
+
+    if min_price is not None and max_price is not None:
+        if min_price > max_price:
+            raise HTTPException(
+                status_code=422,
+                detail="Minimum price cannot exceed maximum price"
+            )
+
+    if min_price is not None:
+        query = query.where(
+            Event.ticket_price >= min_price
+        )
+
+    if max_price is not None:
+        query = query.where(
+            Event.ticket_price <= max_price
+        )
+
+    if start_date is not None:
+        if start_date.tzinfo is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Start date must include timezone"
+            )
+
+        start_date = start_date.astimezone(
+            timezone.utc
+        ).replace(tzinfo=None)
+
+        query = query.where(
+            Event.event_datetime >= start_date
+        )
+
+    if end_date is not None:
+        if end_date.tzinfo is None:
+            raise HTTPException(
+                status_code=422,
+                detail="End date must include timezone"
+            )
+
+        end_date = end_date.astimezone(
+            timezone.utc
+        ).replace(tzinfo=None)
+
+        query = query.where(
+            Event.event_datetime <= end_date
+        )
+
+    if start_date is not None and end_date is not None:
+        if start_date > end_date:
+            raise HTTPException(
+                status_code=422,
+                detail="Start date cannot exceed end date"
+            )
+
+    query = query.order_by(
+        Event.event_datetime,
+        Event.id
+    )
+
+    return db.scalars(query).all()
