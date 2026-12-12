@@ -1,27 +1,46 @@
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
-from fastapi import Response
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import select
-from app.schemas import AddSeatsRequest
-from sqlalchemy import update
+from sqlalchemy import select, update
 from datetime import datetime, timezone
-from app.models import Event
-from app.schemas import EventCreate, EventResponse
-from app.database import Base, engine, get_db
-from app.models import User
-from app.schemas import UserRegister, UserResponse
-from app.schemas import UserLogin, TokenResponse
-from app.security import hash_password
-from app.security import verify_password, create_access_token
-from app.dependencies import get_current_user, require_admin
 from decimal import Decimal
-from fastapi import Query
+
+from app.database import Base, engine, get_db
+from app.models import User, Event, Booking
+from app.schemas import (
+    UserRegister,
+    UserResponse,
+    UserLogin,
+    TokenResponse,
+    EventCreate,
+    EventResponse,
+    AddSeatsRequest
+)
+from app.security import (
+    hash_password,
+    verify_password,
+    create_access_token
+)
+from app.dependencies import get_current_user, require_admin
+from app.booking_routes import router as booking_router
+
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+
+app = FastAPI(
+    title="Event Ticket Booking System",
+    description="Event management and ticket booking API",
+    version="1.0.0"
+)
+
+app.include_router(booking_router)
+
+
+# ==========================================
+# AUTHENTICATION
+# ==========================================
 
 
 @app.post(
@@ -44,8 +63,10 @@ def register_user(
 
     try:
         db.commit()
+
     except IntegrityError:
         db.rollback()
+
         raise HTTPException(
             status_code=409,
             detail="Email already registered"
@@ -103,6 +124,12 @@ def admin_access(
 ):
     return {"message": "Admin access granted"}
 
+
+# ==========================================
+# EVENT MANAGEMENT
+# ==========================================
+
+
 @app.post(
     "/api/events",
     status_code=201,
@@ -132,6 +159,9 @@ def create_event(
 
     return new_event
 
+
+# View upcoming events
+
 @app.get(
     "/api/events",
     response_model=list[EventResponse]
@@ -151,6 +181,9 @@ def get_upcoming_events(
     ).all()
 
     return events
+
+
+# Search and filter events
 
 @app.get(
     "/api/events/search",
@@ -177,18 +210,25 @@ def search_events(
 
     if name:
         query = query.where(
-            Event.name.icontains(name, autoescape=True)
+            Event.name.icontains(
+                name,
+                autoescape=True
+            )
         )
 
     if venue:
         query = query.where(
-            Event.venue.icontains(venue, autoescape=True)
+            Event.venue.icontains(
+                venue,
+                autoescape=True
+            )
         )
 
     if category:
         query = query.where(
             Event.category.icontains(
-                category, autoescape=True
+                category,
+                autoescape=True
             )
         )
 
@@ -210,6 +250,7 @@ def search_events(
         )
 
     if start_date is not None:
+
         if start_date.tzinfo is None:
             raise HTTPException(
                 status_code=422,
@@ -225,6 +266,7 @@ def search_events(
         )
 
     if end_date is not None:
+
         if end_date.tzinfo is None:
             raise HTTPException(
                 status_code=422,
@@ -240,6 +282,7 @@ def search_events(
         )
 
     if start_date is not None and end_date is not None:
+
         if start_date > end_date:
             raise HTTPException(
                 status_code=422,
@@ -252,6 +295,9 @@ def search_events(
     )
 
     return db.scalars(query).all()
+
+
+# Update event
 
 @app.put(
     "/api/events/{event_id}",
@@ -293,6 +339,9 @@ def update_event(
 
     return existing_event
 
+
+# Delete event
+
 @app.delete(
     "/api/events/{event_id}",
     status_code=204
@@ -310,11 +359,34 @@ def delete_event(
             detail="Event not found"
         )
 
-    db.delete(existing_event)
+    existing_booking = db.scalar(
+        select(Booking)
+        .where(Booking.event_id == event_id)
+        .limit(1)
+    )
 
-    db.commit()
+    if existing_booking is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete an event with booking history"
+        )
+
+    try:
+        db.delete(existing_event)
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete an event with booking history"
+        )
 
     return Response(status_code=204)
+
+
+# Add available seats
 
 @app.post(
     "/api/events/{event_id}/add-seats",

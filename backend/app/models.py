@@ -1,7 +1,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-
+from sqlalchemy import ForeignKey
 from sqlalchemy import String, DateTime, Numeric, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -58,4 +58,30 @@ class Event(Base):
 
     available_seats: Mapped[int] = mapped_column(
         Integer
+    )
+class Booking(Base):
+    __tablename__ = "bookings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
+
+    event_id: Mapped[int] = mapped_column(
+        ForeignKey("events.id"), index=True
+    )
+
+    tickets: Mapped[int] = mapped_column(Integer)
+
+    total_price: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2)
+    )
+
+    booking_datetime: Mapped[datetime] = mapped_column(
+        DateTime
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(20), default="confirmed"
     )
