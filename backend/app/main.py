@@ -2,16 +2,15 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 
 from app.database import Base, engine, get_db
 from app.models import User
 from app.schemas import UserRegister, UserResponse
-from app.security import hash_password
-
 from app.schemas import UserLogin, TokenResponse
+from app.security import hash_password
 from app.security import verify_password, create_access_token
-from sqlalchemy import select
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 
 Base.metadata.create_all(bind=engine)
 
@@ -48,7 +47,6 @@ def register_user(
     db.refresh(new_user)
 
     return new_user
-
 
 
 @app.post(
@@ -90,3 +88,10 @@ def get_my_profile(
     current_user: User = Depends(get_current_user)
 ):
     return current_user
+
+
+@app.get("/api/auth/admin")
+def admin_access(
+    current_user: User = Depends(require_admin)
+):
+    return {"message": "Admin access granted"}
