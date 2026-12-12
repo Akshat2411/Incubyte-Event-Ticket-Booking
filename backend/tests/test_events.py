@@ -126,3 +126,80 @@ def test_duplicate_event_code_is_rejected(client):
     )
 
     assert second_response.status_code == 409
+
+def test_view_events_without_token(client):
+    response = client.get("/api/events")
+
+    assert response.status_code == 401
+
+
+def test_view_upcoming_events(client):
+    headers = admin_headers(client)
+
+    upcoming_event = event_data()
+
+    response = client.post(
+        "/api/events",
+        json=upcoming_event,
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    past_event = event_data()
+    past_event["event_code"] = "EVT002"
+    past_event["name"] = "Past Concert"
+    past_event["event_datetime"] = (
+        datetime.now(timezone.utc) - timedelta(days=5)
+    ).isoformat()
+
+    response = client.post(
+        "/api/events",
+        json=past_event,
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    response = client.get(
+        "/api/events",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+
+    events = response.json()
+
+    assert len(events) == 1
+    assert events[0]["event_code"] == "EVT001"
+
+
+def test_normal_user_can_view_events(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Normal User",
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.get(
+        "/api/events",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
