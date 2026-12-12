@@ -203,3 +203,163 @@ def test_normal_user_can_view_events(client):
 
     assert response.status_code == 200
     assert response.json() == []
+
+def create_sample_events(client):
+    headers = admin_headers(client)
+
+    first_event = event_data()
+
+    second_event = event_data()
+    second_event.update({
+        "event_code": "EVT002",
+        "name": "Comedy Show",
+        "venue": "Noida",
+        "category": "Comedy",
+        "ticket_price": 1000,
+        "event_datetime": (
+            datetime.now(timezone.utc)
+            + timedelta(days=60)
+        ).isoformat()
+    })
+
+    for event in [first_event, second_event]:
+        response = client.post(
+            "/api/events",
+            json=event,
+            headers=headers
+        )
+        assert response.status_code == 201
+
+    return headers
+
+
+def test_search_without_token(client):
+    response = client.get("/api/events/search")
+    assert response.status_code == 401
+
+
+def test_search_by_name(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={"name": "music"},
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["event_code"] == "EVT001"
+
+
+def test_search_by_venue(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={"venue": "Noida"},
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["event_code"] == "EVT002"
+
+
+def test_search_by_category(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={"category": "Comedy"},
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["category"] == "Comedy"
+
+
+def test_search_by_price_range(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "min_price": 400,
+            "max_price": 700
+        },
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["event_code"] == "EVT001"
+
+
+def test_search_by_date_range(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "start_date": (
+                datetime.now(timezone.utc)
+                + timedelta(days=20)
+            ).isoformat(),
+            "end_date": (
+                datetime.now(timezone.utc)
+                + timedelta(days=40)
+            ).isoformat()
+        },
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["event_code"] == "EVT001"
+
+
+def test_search_with_multiple_filters(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "category": "Music",
+            "max_price": 600
+        },
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["event_code"] == "EVT001"
+
+
+def test_search_with_no_matching_events(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={"name": "Cricket"},
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_invalid_price_range(client):
+    headers = admin_headers(client)
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "min_price": 1000,
+            "max_price": 500
+        },
+        headers=headers
+    )
+
+    assert response.status_code == 422
