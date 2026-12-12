@@ -543,3 +543,108 @@ def test_delete_nonexistent_event(client):
     )
 
     assert response.status_code == 404
+
+def test_admin_can_add_seats(client):
+    headers = admin_headers(client)
+
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    event_id = response.json()["id"]
+
+    response = client.post(
+        f"/api/events/{event_id}/add-seats",
+        json={"seats": 50},
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["available_seats"] == 150
+
+
+def test_add_seats_without_token(client):
+    response = client.post(
+        "/api/events/1/add-seats",
+        json={"seats": 50}
+    )
+
+    assert response.status_code == 401
+
+
+def test_normal_user_cannot_add_seats(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Normal User",
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.post(
+        "/api/events/1/add-seats",
+        json={"seats": 50},
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
+
+
+def test_add_seats_to_nonexistent_event(client):
+    headers = admin_headers(client)
+
+    response = client.post(
+        "/api/events/9999/add-seats",
+        json={"seats": 50},
+        headers=headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_invalid_seat_count_is_rejected(client):
+    headers = admin_headers(client)
+
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    event_id = response.json()["id"]
+
+    for seats in [-10, 0, 2.5, True, "10"]:
+        response = client.post(
+            f"/api/events/{event_id}/add-seats",
+            json={"seats": seats},
+            headers=headers
+        )
+
+        assert response.status_code == 422
+
+    response = client.get(
+        "/api/events",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()[0]["available_seats"] == 100
