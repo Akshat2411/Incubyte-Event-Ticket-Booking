@@ -100,3 +100,58 @@ def test_password_is_securely_hashed():
     assert hashed_password != password
     assert verify_password(password, hashed_password)
     assert not verify_password("WrongPassword", hashed_password)
+
+def test_login_with_valid_credentials(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "test@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert response.status_code == 200
+    assert "access_token" in response.json()
+    assert response.json()["token_type"] == "bearer"
+
+
+def test_login_with_wrong_password(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test User",
+            "email": "test@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "WrongPassword"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_with_unregistered_email(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "unknown@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert response.status_code == 401
