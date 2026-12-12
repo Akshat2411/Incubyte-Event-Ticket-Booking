@@ -1,0 +1,34 @@
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing cache and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database files
+*.db
+*.sqlite3
+
+# Environment variables and secrets
+.env
+.env.local
+
+# React dependencies and build
+node_modules/
+frontend/dist/
+frontend/build/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
