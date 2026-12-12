@@ -1,6 +1,8 @@
 
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
-
+from datetime import datetime, timezone
+from decimal import Decimal
+from pydantic import field_validator, field_serializer
 
 class UserRegister(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -33,3 +35,47 @@ class UserLogin(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class EventCreate(BaseModel):
+    event_code: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=150)
+    venue: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=100)
+    event_datetime: datetime
+
+    ticket_price: Decimal = Field(
+        ge=0,
+        max_digits=10,
+        decimal_places=2
+    )
+
+    available_seats: int = Field(ge=0, strict=True)
+
+    @field_validator("event_datetime")
+    @classmethod
+    def normalize_datetime(cls, value):
+        if value.tzinfo is None:
+            raise ValueError("Event datetime must include timezone")
+
+        return value.astimezone(
+            timezone.utc
+        ).replace(tzinfo=None)
+
+
+class EventResponse(BaseModel):
+    id: int
+    event_code: str
+    name: str
+    venue: str
+    category: str
+    event_datetime: datetime
+    ticket_price: Decimal
+    available_seats: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @field_serializer("event_datetime")
+    def serialize_datetime(self, value):
+        return value.replace(
+            tzinfo=timezone.utc
+        ).isoformat()
