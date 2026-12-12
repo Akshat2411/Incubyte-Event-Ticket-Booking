@@ -1,5 +1,8 @@
 
-from sqlalchemy import String
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import String, DateTime, Numeric, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -13,11 +16,46 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(100))
 
     email: Mapped[str] = mapped_column(
-        String(255), unique=True, index=True
+        String(255),
+        unique=True,
+        index=True
     )
 
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str] = mapped_column(
+        String(255)
+    )
 
     role: Mapped[str] = mapped_column(
-        String(20), default="user"
+        String(20),
+        default="user"
+    )
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    event_code: Mapped[str] = mapped_column(
+        String(50),
+        unique=True,
+        index=True
+    )
+
+    name: Mapped[str] = mapped_column(String(150))
+
+    venue: Mapped[str] = mapped_column(String(200))
+
+    category: Mapped[str] = mapped_column(String(100))
+
+    event_datetime: Mapped[datetime] = mapped_column(
+        DateTime
+    )
+
+    ticket_price: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2)
+    )
+
+    available_seats: Mapped[int] = mapped_column(
+        Integer
     )
