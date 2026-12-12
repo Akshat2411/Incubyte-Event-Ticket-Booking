@@ -8,6 +8,10 @@ from app.models import User
 from app.schemas import UserRegister, UserResponse
 from app.security import hash_password
 
+from app.schemas import UserLogin, TokenResponse
+from app.security import verify_password, create_access_token
+from sqlalchemy import select
+
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
@@ -43,3 +47,35 @@ def register_user(
     db.refresh(new_user)
 
     return new_user
+
+
+
+@app.post(
+    "/api/auth/login",
+    response_model=TokenResponse
+)
+def login_user(
+    credentials: UserLogin,
+    db: Session = Depends(get_db)
+):
+    user = db.scalar(
+        select(User).where(
+            User.email == credentials.email.lower()
+        )
+    )
+
+    if user is None or not verify_password(
+        credentials.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    token = create_access_token(user.id)
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
