@@ -363,3 +363,108 @@ def test_invalid_price_range(client):
     )
 
     assert response.status_code == 422
+
+def test_admin_can_update_event(client):
+    headers = admin_headers(client)
+
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert response.status_code == 201
+
+    event_id = response.json()["id"]
+
+    updated_event = event_data()
+    updated_event["name"] = "Updated Music Concert"
+    updated_event["venue"] = "Noida"
+    updated_event["ticket_price"] = 750
+
+    response = client.put(
+        f"/api/events/{event_id}",
+        json=updated_event,
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Updated Music Concert"
+    assert response.json()["venue"] == "Noida"
+    assert float(response.json()["ticket_price"]) == 750
+
+
+def test_update_event_without_token(client):
+    response = client.put(
+        "/api/events/1",
+        json=event_data()
+    )
+
+    assert response.status_code == 401
+
+
+def test_normal_user_cannot_update_event(client):
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Normal User",
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    login = client.post(
+        "/api/auth/login",
+        json={
+            "email": "user@example.com",
+            "password": "TestPass123"
+        }
+    )
+
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.put(
+        "/api/events/1",
+        json=event_data(),
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_nonexistent_event(client):
+    headers = admin_headers(client)
+
+    response = client.put(
+        "/api/events/9999",
+        json=event_data(),
+        headers=headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_with_duplicate_event_code(client):
+    headers = create_sample_events(client)
+
+    response = client.get(
+        "/api/events",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+
+    event_id = response.json()[0]["id"]
+
+    updated_event = event_data()
+    updated_event["event_code"] = "EVT002"
+
+    response = client.put(
+        f"/api/events/{event_id}",
+        json=updated_event,
+        headers=headers
+    )
+
+    assert response.status_code == 409

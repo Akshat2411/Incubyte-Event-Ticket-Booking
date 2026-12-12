@@ -249,3 +249,43 @@ def search_events(
     )
 
     return db.scalars(query).all()
+
+@app.put(
+    "/api/events/{event_id}",
+    response_model=EventResponse
+)
+def update_event(
+    event_id: int,
+    event: EventCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    existing_event = db.get(Event, event_id)
+
+    if existing_event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    updated_data = event.model_dump(
+        exclude={"available_seats"}
+    )
+
+    for field, value in updated_data.items():
+        setattr(existing_event, field, value)
+
+    try:
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Event code already exists"
+        )
+
+    db.refresh(existing_event)
+
+    return existing_event
