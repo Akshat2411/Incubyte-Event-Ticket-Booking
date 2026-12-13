@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="42" failures="0" errors="0" time="7.7852048">
+    <testsuite name="src/tests/Admin.test.jsx" timestamp="2026-12-13T09:45:20.615Z" hostname="DESKTOP-D4N41LT" tests="6" failures="0" errors="0" skipped="0" time="0.6286446">
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; loads events from the API" time="0.1572736">
+        </testcase>
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; displays the existing event code" time="0.0471258">
+        </testcase>
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; displays the event venue" time="0.0336103">
+        </testcase>
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; opens the event creation form" time="0.3123323">
+        </testcase>
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; does not display an event when the API returns an empty list" time="0.0228824">
+        </testcase>
+        <testcase classname="src/tests/Admin.test.jsx" name="Admin Dashboard &gt; displays multiple events" time="0.0484439">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/AuthContext.test.jsx" timestamp="2026-12-13T09:45:20.625Z" hostname="DESKTOP-D4N41LT" tests="8" failures="0" errors="0" skipped="0" time="0.4023743">
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; starts with no authenticated user" time="0.0481998">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; logs in a user successfully" time="0.0272569">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; recognizes an administrator" time="0.0789059">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; restores an existing login session" time="0.085031">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; removes an invalid session token" time="0.0785098">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; logs out the authenticated user" time="0.0580983">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; registers a new user" time="0.0121405">
+        </testcase>
+        <testcase classname="src/tests/AuthContext.test.jsx" name="Authentication Context &gt; handles failed login attempts" time="0.0077509">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/EventCard.test.jsx" timestamp="2026-12-13T09:45:20.630Z" hostname="DESKTOP-D4N41LT" tests="6" failures="0" errors="0" skipped="0" time="0.2457656">
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; displays the event name" time="0.0750496">
+        </testcase>
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; displays the event venue" time="0.0099889">
+        </testcase>
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; displays the event category" time="0.0091793">
+        </testcase>
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; enables booking when seats are available" time="0.0804986">
+        </testcase>
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; disables booking when the event is sold out" time="0.0117622">
+        </testcase>
+        <testcase classname="src/tests/EventCard.test.jsx" name="EventCard Component &gt; calls the booking function when clicked" time="0.0538217">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/Events.test.jsx" timestamp="2026-12-13T09:45:20.632Z" hostname="DESKTOP-D4N41LT" tests="6" failures="0" errors="0" skipped="0" time="1.4381608">
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; fetches upcoming events" time="0.3176559">
+        </testcase>
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; displays multiple upcoming events" time="0.22206">
+        </testcase>
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; does not display event cards when no events exist" time="0.0795555">
+        </testcase>
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; disables booking for a sold-out event" time="0.2772456">
+        </testcase>
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; opens the booking form when book tickets is clicked" time="0.1908634">
+        </testcase>
+        <testcase classname="src/tests/Events.test.jsx" name="Events Page &gt; searches events by name" time="0.338842">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/Login.test.jsx" timestamp="2026-12-13T09:45:20.634Z" hostname="DESKTOP-D4N41LT" tests="4" failures="0" errors="0" skipped="0" time="1.7147517">
+        <testcase classname="src/tests/Login.test.jsx" name="Login Page &gt; renders the email and password fields" time="0.0805155">
+        </testcase>
+        <testcase classname="src/tests/Login.test.jsx" name="Login Page &gt; does not submit an empty login form" time="0.3814603">
+        </testcase>
+        <testcase classname="src/tests/Login.test.jsx" name="Login Page &gt; submits valid login credentials" time="0.6910037">
+        </testcase>
+        <testcase classname="src/tests/Login.test.jsx" name="Login Page &gt; displays an error for invalid credentials" time="0.554674">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/MyBookings.test.jsx" timestamp="2026-12-13T09:45:20.635Z" hostname="DESKTOP-D4N41LT" tests="8" failures="0" errors="0" skipped="0" time="0.8678854">
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; displays the page heading" time="0.373436">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; displays the empty booking message" time="0.0638286">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; displays the booked event name" time="0.0699399">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; displays the confirmed booking status" time="0.0439425">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; allows cancellation of a confirmed booking" time="0.0574278">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; does not allow cancellation of an already cancelled booking" time="0.0519225">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; cancels a booking successfully" time="0.1609338">
+        </testcase>
+        <testcase classname="src/tests/MyBookings.test.jsx" name="My Bookings Page &gt; displays an error when bookings cannot be loaded" time="0.0386961">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/Register.test.jsx" timestamp="2026-12-13T09:45:20.637Z" hostname="DESKTOP-D4N41LT" tests="4" failures="0" errors="0" skipped="0" time="2.4876224">
+        <testcase classname="src/tests/Register.test.jsx" name="Registration Page &gt; renders all registration fields" time="0.1399347">
+        </testcase>
+        <testcase classname="src/tests/Register.test.jsx" name="Registration Page &gt; does not submit an empty registration form" time="0.4778276">
+        </testcase>
+        <testcase classname="src/tests/Register.test.jsx" name="Registration Page &gt; rejects mismatched passwords" time="1.1169051">
+        </testcase>
+        <testcase classname="src/tests/Register.test.jsx" name="Registration Page &gt; submits valid registration details" time="0.7427101">
+        </testcase>
+    </testsuite>
+</testsuites>
